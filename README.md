@@ -49,6 +49,7 @@ Environment variables are loaded with `dotenv`:
 - `HTTPS_KEY_FILE` - optional TLS private key path
 - `HTTPS_CERT_FILE` - optional TLS certificate path
 - `OUTPUT_STORAGE_DIR` - storage directory for persisted outputs + metadata, defaults to `persisted-output`
+- `TRUSTED_PROXIES` - comma-separated proxy IP/subnet list allowed to supply forwarding headers; unset means forwarding headers are ignored
 
 HTTPS behavior 🔐:
 

@@ -44,6 +44,22 @@ describe("app", () => {
     expect(response.headers["x-request-id"]).toBeDefined();
   });
 
+  it("does not trust client forwarding identity for direct requests", async () => {
+    const response = await request(app)
+      .get("/unknown-route")
+      .set("X-Forwarded-For", "203.0.113.10")
+      .set("X-Client-IP", "198.51.100.20");
+
+    expect(response.status).toBe(404);
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(logAccessEntryMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        ip: expect.stringMatching(/127\.0\.0\.1|::ffff:127\.0\.0\.1|::1/),
+        clientIp: expect.stringMatching(/127\.0\.0\.1|::ffff:127\.0\.0\.1|::1/),
+      }),
+    );
+  });
+
   it("returns 404 with a JSON error for unknown routes", async () => {
     const response = await request(app).get("/unknown-route");
 

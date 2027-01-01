@@ -19,6 +19,11 @@ if (lifecycleEvent !== "dev") {
   });
 }
 
+const trustedProxies = process.env.TRUSTED_PROXIES?.split(",")
+  .map((address) => address.trim())
+  .filter(Boolean);
+if (trustedProxies?.length) app.set("trust proxy", trustedProxies);
+
 const port = Number(process.env.PORT ?? 3000);
 const httpsKeyFile =
   process.env.HTTPS_KEY_FILE ?? path.join(workingDirectory, "private.key");

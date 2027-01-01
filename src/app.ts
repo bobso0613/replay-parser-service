@@ -11,6 +11,7 @@ export const app = express();
 
 // Avoid disclosing the underlying framework via the X-Powered-By header.
 app.disable("x-powered-by");
+app.set("trust proxy", false);
 
 const allowedOrigin = process.env.CORS_ORIGIN ?? "https://localhost:8443";
 
@@ -35,20 +36,8 @@ app.use((req, res, next) => {
   const startedAt = new Date().toISOString();
 
   res.on("finish", () => {
-    const forwardedFor = req.headers["x-forwarded-for"];
-    const forwardedIp = Array.isArray(forwardedFor)
-      ? forwardedFor[0]
-      : forwardedFor?.split(",")[0];
-    const headerClientIp = req.headers["x-client-ip"];
-    const clientIp = Array.isArray(headerClientIp)
-      ? headerClientIp[0]
-      : headerClientIp;
-    const ipAddress = (
-      forwardedIp ??
-      req.ip ??
-      req.socket.remoteAddress ??
-      "unknown"
-    ).trim();
+    const peerAddress = (req.socket.remoteAddress ?? "unknown").trim();
+    const clientAddress = (req.ip ?? peerAddress).trim();
     const route = `${req.method} ${req.originalUrl}`;
     const currentRequestId =
       typeof res.locals.requestId === "string" &&
@@ -68,8 +57,8 @@ app.use((req, res, next) => {
 
     void logAccessEntry({
       requestId: currentRequestId,
-      ip: ipAddress,
-      clientIp: (clientIp ?? "N/A").trim(),
+      ip: peerAddress,
+      clientIp: clientAddress,
       timestamp: startedAt,
       route,
       fileName,
