@@ -36,6 +36,7 @@ app.use((req, res, next) => {
   const startedAt = new Date().toISOString();
 
   res.on("finish", () => {
+    // The socket peer is distinct from the client address resolved by trusted proxies.
     const peerAddress = (req.socket.remoteAddress ?? "unknown").trim();
     const clientAddress = (req.ip ?? peerAddress).trim();
     const route = `${req.method} ${req.originalUrl}`;

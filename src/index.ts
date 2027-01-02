@@ -6,6 +6,7 @@ import dotenv from "dotenv";
 import selfsigned from "selfsigned";
 import { app } from "./app.js";
 import { preloadDatabases } from "./services/database.service.js";
+import { configureTrustedProxies } from "./utils/trusted-proxies.js";
 
 const workingDirectory = process.cwd();
 const lifecycleEvent = process.env.npm_lifecycle_event;
@@ -19,10 +20,7 @@ if (lifecycleEvent !== "dev") {
   });
 }
 
-const trustedProxies = process.env.TRUSTED_PROXIES?.split(",")
-  .map((address) => address.trim())
-  .filter(Boolean);
-if (trustedProxies?.length) app.set("trust proxy", trustedProxies);
+configureTrustedProxies(app, process.env.TRUSTED_PROXIES);
 
 const port = Number(process.env.PORT ?? 3000);
 const httpsKeyFile =

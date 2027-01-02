@@ -49,7 +49,13 @@ Environment variables are loaded with `dotenv`:
 - `HTTPS_KEY_FILE` - optional TLS private key path
 - `HTTPS_CERT_FILE` - optional TLS certificate path
 - `OUTPUT_STORAGE_DIR` - storage directory for persisted outputs + metadata, defaults to `persisted-output`
-- `TRUSTED_PROXIES` - comma-separated proxy IP/subnet list allowed to supply forwarding headers; unset means forwarding headers are ignored
+- `TRUSTED_PROXIES` - comma-separated proxy IP/subnet list allowed to supply forwarding headers; unset means forwarding headers are ignored. For a reverse proxy on the same host, use `TRUSTED_PROXIES=127.0.0.1,::1` or `TRUSTED_PROXIES=loopback`.
+
+Proxy configuration notes:
+
+- Every trusted hop in a proxy chain must be listed. Configure the proxy to append to or overwrite `X-Forwarded-For` itself.
+- Do not use broad ranges such as `0.0.0.0/0`; trusting every address allows clients to spoof forwarding headers again.
+- Trusting a proxy also makes Express honor `X-Forwarded-Proto` from that proxy. This controls the scheme (`http` or `https`) in generated `outputLink` values.
 
 HTTPS behavior 🔐:
 
@@ -148,12 +154,18 @@ Access logs are written to `logs/access-log.txt` for all requests (including inv
 
 - `requestId`
 - `timestamp`
-- `ip`
-- `client_ip` (from `X-Client-IP` header)
+- `ip` (the direct connection address)
+- `client_ip` (the client address resolved by Express; equal to `ip` unless the request came through a trusted proxy)
 - `route`
 - `filename`
 - `outcome` (`success` or `fail`)
 - `error`
+
+`X-Client-IP` is never trusted. These log fields changed meaning when trusted-proxy
+support was introduced: older `ip` values may contain the first
+`X-Forwarded-For` value, and older `client_ip` values may come from
+`X-Client-IP`. Existing log files are preserved across deployments, so old and
+new entries can appear in the same file.
 
 ## Examples 🧪
 
